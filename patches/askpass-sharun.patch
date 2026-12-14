@@ -1,0 +1,17 @@
+diff --git a/src/git.rs b/src/git.rs
+--- a/src/git.rs
++++ b/src/git.rs
+@@ -196,6 +196,13 @@ fn apply_askpass(cmd: &mut Command) {
+ }
+ 
+ fn askpass_binary_path() -> Option<std::path::PathBuf> {
++    if let Ok(sharun_dir) = std::env::var("SHARUN_DIR") {
++        let wrapped = std::path::PathBuf::from(sharun_dir).join("bin/gitte-askpass");
++        if wrapped.is_file() {
++            return Some(wrapped);
++        }
++    }
++
+     let install = std::path::PathBuf::from(config::ASKPASS_PATH);
+ 
+     if install.is_file() {

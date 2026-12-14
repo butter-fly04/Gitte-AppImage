@@ -6,24 +6,41 @@ ARCH=$(uname -m)
 
 echo "Installing package dependencies..."
 echo "---------------------------------------------------------------"
-# pacman -Syu --noconfirm PACKAGESHERE
+pacman -Syu --noconfirm   \
+	cmake                 \
+	desktop-file-utils    \
+	gcc                   \
+	gettext               \
+	git                   \
+	git-lfs               \
+	gtk4                  \
+	hicolor-icon-theme    \
+	libadwaita            \
+	meson                 \
+	ninja                 \
+	openssh               \
+	pkgconf               \
+	rust                  \
+	zlib
 
 echo "Installing debloated packages..."
 echo "---------------------------------------------------------------"
 get-debloated-pkgs --add-common --prefer-nano
 
-# Comment this out if you need an AUR package
-#make-aur-package PACKAGENAME
+echo "Building Gitte from source..."
+echo "---------------------------------------------------------------"
+git clone https://codeberg.org/ckruse/Gitte ./Gitte && (
+	cd ./Gitte
 
-# If the application needs to be manually built that has to be done down here
+	git fetch --tags origin
+	TAG=$(git tag --sort=-v:refname | grep -vi 'rc\|alpha\|beta' | head -1)
+	git checkout "$TAG"
+	echo "${TAG#v}" > ~/version
 
-# if you also have to make nightly releases check for DEVEL_RELEASE = 1
-#
-# if [ "${DEVEL_RELEASE-}" = 1 ]; then
-# 	nightly build steps
-# else
-# 	regular build steps
-# fi
+	# Use the sharun-wrapped askpass helper from the AppImage
+	git apply ../patches/*.patch
 
-# Note that when building manually, you want to output the version of the
-# application to a ~/version file and remove VERSION from make-appimage.sh
+	meson setup build --prefix=/usr --buildtype=release
+	meson compile -C build
+	meson install -C build
+)
